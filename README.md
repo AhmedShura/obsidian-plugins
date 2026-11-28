@@ -20,8 +20,10 @@ From `plugins/checklist-stages/`, run `npm ci`, `npm test`, and `npm run build`.
 
 ### Install on desktop
 
+Download and extract [Checklist Stages v0.2.1](https://github.com/AhmedShura/obsidian-plugins/releases/download/checklist-stages-v0.2.1/checklist-stages-0.2.1.zip) or build the plugin from source.
+
 1. Create a `checklist-stages` folder inside your vault’s `.obsidian/plugins/` folder. If you use a custom configuration folder, use its `plugins/` folder.
-2. Copy `main.js`, `manifest.json`, and `styles.css` from the build into `checklist-stages`.
+2. Copy `main.js`, `manifest.json`, and `styles.css` into `checklist-stages`.
 3. Restart Obsidian. In **Settings → Community plugins**, turn on community plugins if needed, then enable **Checklist Stages**.
 
 If you’re replacing [Checked to Bottom v0.1.1](https://github.com/AhmedShura/obsidian-plugins/releases/download/checked-to-bottom-v0.1.1/checked-to-bottom-0.1.1.zip), disable **Checked to Bottom** before enabling **Checklist Stages** so the two plugins don't handle the same checkbox. Verify the new plugin in Live Preview, then uninstall the old one. Your tasks stay in your Markdown notes.

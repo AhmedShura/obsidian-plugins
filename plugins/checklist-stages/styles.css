@@ -37,10 +37,11 @@
 
 .markdown-source-view.mod-cm6 input.task-list-item-checkbox[data-task="/"]:checked {
   background-color: transparent;
-  border-color: var(--interactive-accent);
+  border-color: var(--checkbox-border-color, var(--interactive-accent));
 }
 .markdown-source-view.mod-cm6 input.task-list-item-checkbox[data-task="/"]:checked::after {
-  background-color: var(--interactive-accent);
+  display: block;
+  background-color: var(--checkbox-color, var(--interactive-accent));
   mask-image: none;
   clip-path: polygon(25% 67%, 67% 25%, 75% 33%, 33% 75%);
 }
