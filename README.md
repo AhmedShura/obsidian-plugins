@@ -18,13 +18,15 @@ Opening a note for editing groups each checklist and saves the new order. Use Un
 
 From `plugins/checklist-stages/`, run `npm ci`, `npm test`, and `npm run build`. Node.js 26 is compatible with the locked development dependencies. The build writes `main.js` next to the manifest and stylesheet.
 
-### Install on desktop
+### Install
 
-Download and extract [Checklist Stages v0.2.1](https://github.com/AhmedShura/obsidian-plugins/releases/download/checklist-stages-v0.2.1/checklist-stages-0.2.1.zip) or build the plugin from source.
+Download and extract [Checklist Stages v0.2.2](https://github.com/AhmedShura/obsidian-plugins/releases/download/checklist-stages-v0.2.2/checklist-stages-0.2.2.zip) or build the plugin from source.
 
 1. Create a `checklist-stages` folder inside your vault’s `.obsidian/plugins/` folder. If you use a custom configuration folder, use its `plugins/` folder.
 2. Copy `main.js`, `manifest.json`, and `styles.css` into `checklist-stages`.
 3. Restart Obsidian. In **Settings → Community plugins**, turn on community plugins if needed, then enable **Checklist Stages**.
+
+For an iCloud vault shared with an iPhone or iPad, install the files on your Mac. Once the vault syncs, reopen Obsidian on the device and enable **Checklist Stages** under **Settings → Community plugins** if needed.
 
 If you’re replacing [Checked to Bottom v0.1.1](https://github.com/AhmedShura/obsidian-plugins/releases/download/checked-to-bottom-v0.1.1/checked-to-bottom-0.1.1.zip), disable **Checked to Bottom** before enabling **Checklist Stages** so the two plugins don't handle the same checkbox. Verify the new plugin in Live Preview, then uninstall the old one. Your tasks stay in your Markdown notes.
 
