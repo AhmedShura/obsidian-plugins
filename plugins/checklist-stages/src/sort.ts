@@ -1,7 +1,8 @@
 import {isolateHistory} from '@codemirror/commands';
 import {EditorSelection, EditorState, Transaction, type TransactionSpec} from '@codemirror/state';
 import {ViewPlugin, type EditorView} from '@codemirror/view';
-import {planChecklistEdit, taskState, type ChecklistReorder} from './checklist';
+import {isStagedTaskLine, planChecklistEdit, taskState, type ChecklistReorder} from './checklist';
+import {optInMarker} from './opt-in-marker';
 
 // Obsidian's Live Preview checkbox widget dispatches without a userEvent.
 // Admit only synchronous input from that widget, never unlabelled file reloads.
@@ -9,18 +10,19 @@ const checkboxInputs = new WeakSet<EditorState>();
 const checkboxInput = ViewPlugin.fromClass(class {
   private capture = (event: Event) => {
     const target = event.target as HTMLInputElement | null;
-    if (target?.matches('input.task-list-item-checkbox')) {
-      // Native activation already flipped .checked. Reordering can reuse this
-      // same widget for another task with the old status, skipping updateDOM.
-      // Restore the rendered status before Obsidian dispatches its edit; that
-      // edit reads the Markdown marker, not .checked, and renders the new state.
-      const renderedStatus = target.getAttribute('data-task');
-      if (renderedStatus !== null) target.checked = renderedStatus !== ' ';
-      const state = this.view.state;
-      checkboxInputs.add(state);
-      // Native input can run a microtask checkpoint between DOM listeners.
-      setTimeout(() => checkboxInputs.delete(state), 0);
-    }
+    if (!target?.matches('input.task-list-item-checkbox') || !this.view.contentDOM.contains(target)) return;
+    const state = this.view.state;
+    const line = state.doc.lineAt(this.view.posAtDOM(target));
+    if (!isStagedTaskLine(state.doc, state.facet(optInMarker), line.number)) return;
+    // Native activation already flipped .checked. Reordering can reuse this
+    // same widget for another task with the old status, skipping updateDOM.
+    // Restore the rendered status before Obsidian dispatches its edit; that
+    // edit reads the Markdown marker, not .checked, and renders the new state.
+    const renderedStatus = target.getAttribute('data-task');
+    if (renderedStatus !== null) target.checked = renderedStatus !== ' ';
+    checkboxInputs.add(state);
+    // Native input can run a microtask checkpoint between DOM listeners.
+    setTimeout(() => checkboxInputs.delete(state), 0);
   };
   constructor(private view: EditorView) {
     view.dom.addEventListener('input', this.capture, true);
@@ -37,7 +39,7 @@ function reorderTransaction({changes, mapPosition}: ChecklistReorder, selection:
 }
 
 export function normalizeChecklists(state: EditorState) {
-  const reorder = planChecklistEdit(state.doc)?.reorder;
+  const reorder = planChecklistEdit(state.doc, state.facet(optInMarker))?.reorder;
   if (reorder) return reorderTransaction(reorder, state.selection);
 }
 
@@ -66,7 +68,7 @@ export const sortTransactions = EditorState.transactionFilter.of(tr => {
   // Keep Obsidian's checkbox input and substitute the next marker in the same
   // transaction. Direct Markdown edits keep the marker the user entered.
   const marker = fromCheckbox ? nextMarker[beforeState] : after;
-  const edit = planChecklistEdit(tr.newDoc, {position, marker});
+  const edit = planChecklistEdit(tr.newDoc, tr.startState.facet(optInMarker), {position, marker});
   if (!edit) return tr;
 
   const specs: (Transaction | TransactionSpec)[] = [tr];

@@ -1,6 +1,7 @@
-import {StateEffect, StateField, type Range, type Transaction} from '@codemirror/state';
+import {StateEffect, StateField, type Range, type Text, type Transaction} from '@codemirror/state';
 import {Decoration, EditorView, WidgetType, type DecorationSet} from '@codemirror/view';
-import {checklistSections, type TaskSection} from './checklist';
+import {describeStagedChecklists, type TaskSection} from './checklist';
+import {optInMarker} from './opt-in-marker';
 
 const sectionTitle = {'in-progress': 'In progress', 'unchecked': 'New', 'completed': 'Completed'};
 export const toggleTaskSection = StateEffect.define<number>();
@@ -47,7 +48,15 @@ class SectionHeader extends WidgetType {
   ignoreEvent() { return true; }
 }
 
-type SectionState = {sections: TaskSection[]; collapsed: Set<number>; decorations: DecorationSet};
+const inProgressLine = Decoration.line({class: 'ctb-in-progress-task'});
+
+function describe(doc: Text, marker: string) {
+  const {sections, inProgressLines} = describeStagedChecklists(doc, marker);
+  const taskStyles = Decoration.set(inProgressLines.map(from => inProgressLine.range(from)), true);
+  return {sections, taskStyles};
+}
+
+type SectionState = ReturnType<typeof describe> & {collapsed: Set<number>; decorations: DecorationSet};
 function decorate(sections: TaskSection[], collapsed: Set<number>): DecorationSet {
   const ranges: Range<Decoration>[] = [];
   let hiddenThrough = -1;
@@ -84,14 +93,17 @@ function mappedFolds(value: SectionState, sections: TaskSection[], tr: Transacti
 
 export const taskSections = StateField.define<SectionState>({
   create(state) {
-    const sections = checklistSections(state.doc), collapsed = new Set<number>();
-    return {sections, collapsed, decorations: decorate(sections, collapsed)};
+    const {sections, taskStyles} = describe(state.doc, state.facet(optInMarker)), collapsed = new Set<number>();
+    return {sections, taskStyles, collapsed, decorations: decorate(sections, collapsed)};
   },
   update(value, tr) {
     const toggles = tr.effects.filter(effect => effect.is(toggleTaskSection));
-    if (!tr.docChanged && !tr.selection && !toggles.length) return value;
-    const sections = tr.docChanged ? checklistSections(tr.newDoc) : value.sections;
-    const collapsed = tr.docChanged ? mappedFolds(value, sections, tr) : new Set(value.collapsed);
+    const marker = tr.state.facet(optInMarker);
+    const markerChanged = marker !== tr.startState.facet(optInMarker);
+    const sectionsChanged = tr.docChanged || markerChanged;
+    if (!sectionsChanged && !tr.selection && !toggles.length) return value;
+    const {sections, taskStyles} = sectionsChanged ? describe(tr.newDoc, marker) : value;
+    const collapsed = sectionsChanged ? mappedFolds(value, sections, tr) : new Set(value.collapsed);
     for (const effect of toggles) {
       const from = effect.value;
       if (sections.some(s => s.from === from)) {
@@ -105,8 +117,9 @@ export const taskSections = StateField.define<SectionState>({
         if (tr.newSelection.ranges.some(range => range.from < section.to && range.to > section.from)) collapsed.delete(section.from);
       }
     }
-    return {sections, collapsed, decorations: decorate(sections, collapsed)};
+    return {sections, taskStyles, collapsed, decorations: decorate(sections, collapsed)};
   },
   provide: field => [EditorView.decorations.from(field, value => value.decorations),
+    EditorView.decorations.from(field, value => value.taskStyles),
     EditorView.atomicRanges.of(view => view.state.field(field).decorations)]
 });

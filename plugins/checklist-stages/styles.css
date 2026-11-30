@@ -35,16 +35,16 @@
   border-top: 1px solid var(--background-modifier-border);
 }
 
-.markdown-source-view.mod-cm6 input.task-list-item-checkbox[data-task="/"]:checked {
+.markdown-source-view.mod-cm6 .ctb-in-progress-task input.task-list-item-checkbox[data-task="/"]:checked {
   background-color: transparent;
   border-color: var(--checkbox-border-color, var(--interactive-accent));
 }
-.markdown-source-view.mod-cm6 input.task-list-item-checkbox[data-task="/"]:checked::after {
+.markdown-source-view.mod-cm6 .ctb-in-progress-task input.task-list-item-checkbox[data-task="/"]:checked::after {
   display: block;
   background-color: var(--checkbox-color, var(--interactive-accent));
   mask-image: none;
   clip-path: polygon(25% 67%, 67% 25%, 75% 33%, 33% 75%);
 }
-.markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="/"] {
+.markdown-source-view.mod-cm6 .HyperMD-task-line.ctb-in-progress-task[data-task="/"] {
   text-decoration: none;
 }
